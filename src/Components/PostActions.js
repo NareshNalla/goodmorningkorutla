@@ -1,6 +1,7 @@
 import { React, useState } from "react";
 import { doc, updateDoc, increment } from "firebase/firestore";
 import { db } from "../firebase";
+import { recordSiteClick } from "../utils/analytics";
 
 // Per-post actions: Like (saved in Firestore), Share (WhatsApp/X/Facebook/Web Share), Follow (MLA's X profile).
 function PostActions({ docId, title, likes = 0 }) {
@@ -32,6 +33,7 @@ function PostActions({ docId, title, likes = 0 }) {
         }
         setShared(true);
         setTimeout(() => setShared(false), 2000);
+        recordSiteClick();
     };
 
     return (

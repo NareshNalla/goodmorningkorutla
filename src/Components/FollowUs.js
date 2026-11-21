@@ -1,18 +1,25 @@
+// Compact "Stay Connected" — a small stacked link list for the 340px sidebar.
 import React from "react";
+
+const LINKS = [
+    { label: "𝕏 Follow on X", url: "https://x.com/drsanjayBRS" },
+    { label: "f Follow on Facebook", url: "https://www.facebook.com/people/Dr-Sanjay-Korutla/100092349500146/" },
+    { label: "◎ Follow on Instagram", url: "https://www.instagram.com/drsanjaykalvakuntla_brs/" },
+    { label: "▶ Subscribe on YouTube", url: "https://www.youtube.com/@vikasreddyvicky01" },
+];
 
 function FollowUs() {
     return (
-        <section className="gmk-follow">
-            <div className="gmk-follow-inner">
-                <h2>Stay Connected</h2>
-                <p>Follow Dr. Sanjay Kalvakuntla and Good Morning Korutla for daily updates, events and constituency news.</p>
-                <div className="gmk-follow-btns">
-                    <a className="gmk-follow-btn gmk-fb-x" href="https://x.com/drsanjayBRS" target="_blank" rel="noreferrer">𝕏 Follow on X</a>
-                    <a className="gmk-follow-btn gmk-fb-fb" href="https://www.facebook.com/people/Dr-Sanjay-Korutla/100092349500146/" target="_blank" rel="noreferrer">f Follow on Facebook</a>
-                    <a className="gmk-follow-btn gmk-fb-ig" href="https://www.instagram.com/drsanjaykalvakuntla_brs/" target="_blank" rel="noreferrer">◎ Follow on Instagram</a>
-                    <a className="gmk-follow-btn gmk-fb-yt" href="https://www.youtube.com/@vikasreddyvicky01" target="_blank" rel="noreferrer">▶ Subscribe on YouTube</a>
-                </div>
-            </div>
+        <section className="gmk-side-box" aria-label="Stay connected">
+            <h3 className="gmk-side-title">Stay Connected</h3>
+            <p className="gmk-side-note">Follow Dr. Sanjay Kalvakuntla and Good Morning Korutla for daily updates.</p>
+            <ul className="gmk-side-links">
+                {LINKS.map((l) => (
+                    <li key={l.url}>
+                        <a href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>
+                    </li>
+                ))}
+            </ul>
         </section>
     );
 }
