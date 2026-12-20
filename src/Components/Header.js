@@ -12,7 +12,6 @@ function Header() {
                     <a href="#home">Home</a>
                     <a href="#events">Events</a>
                     <a href="#updates">Updates</a>
-                    <a href="#constituency">Constituency</a>
                     <a href="#about">About</a>
                 </nav>
                 <div className="gmk-social">

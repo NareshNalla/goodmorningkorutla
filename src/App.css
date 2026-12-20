@@ -201,7 +201,7 @@ button:hover {
 .gmk-layout { display:flex; gap:24px; max-width:1100px; margin:0 auto; padding:16px; align-items:flex-start; }
 .gmk-main { flex:1; min-width:0; }
 .gmk-sidebar { width:340px; flex-shrink:0; }
-@media (max-width: 900px) { .gmk-layout { flex-direction:column; } .gmk-sidebar { width:100%; } }
+@media (max-width: 900px) { .gmk-layout { flex-direction:column; align-items:stretch; } .gmk-main { width:100%; } .gmk-sidebar { width:100%; } }
 .gmk-feed-tabs { display:flex; gap:8px; margin-bottom:14px; }
 .gmk-tab { flex:1; border:1px solid #f8bbd0; background:#fff; color:#c2185b; border-radius:10px; padding:10px; font-size:15px; cursor:pointer; }
 .gmk-tab.active { background:#e91e63; color:#fff; }
@@ -257,7 +257,7 @@ html { scroll-behavior: smooth; }
   background: #e91e63; color: #fff; font-weight: 800; font-size: 13px;
   padding: 9px 12px; white-space: nowrap; display: flex; align-items: center;
 }
-.gmk-ticker-viewport { overflow: hidden; flex: 1; display: flex; align-items: center; }
+.gmk-ticker-viewport { overflow: hidden; flex: 1; min-width: 0; display: flex; align-items: center; }
 .gmk-ticker-track {
   display: inline-flex; gap: 0; white-space: nowrap;
   animation: gmk-ticker-scroll 36s linear infinite;
@@ -278,7 +278,7 @@ html { scroll-behavior: smooth; }
   overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); cursor: pointer;
 }
 .gmk-hero-img { position: relative; aspect-ratio: 16 / 10; background: #fce4ec; overflow: hidden; }
-.gmk-hero-img img { width: 100%; height: 100%; object-fit: cover; object-position: 65% 25%; display: block; }
+.gmk-hero-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% 25%; display: block; }
 .gmk-hero-body { padding: 18px 20px 20px; }
 .gmk-hero-body h2 { font-size: 24px; line-height: 1.3; margin: 0 0 10px; color: #111; }
 .gmk-hero-body p { color: #374151; line-height: 1.6; margin: 0 0 10px; }
@@ -293,8 +293,9 @@ html { scroll-behavior: smooth; }
   display: flex; gap: 12px; background: #fff; border: 1px solid #f3d1de;
   border-radius: 12px; overflow: hidden; cursor: pointer; padding: 10px;
 }
-.gmk-hero-sec-img { width: 110px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #fce4ec; }
-.gmk-hero-sec-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gmk-hero-sec-img { position: relative; width: 110px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #fce4ec; }
+.gmk-hero-sec-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gmk-hero-sec-img .gmk-news-img-fallback img { width: 40px; height: 40px; }
 .gmk-hero-sec-body { min-width: 0; }
 .gmk-hero-sec-body h3 {
   font-size: 14.5px; line-height: 1.4; margin: 0 0 6px; color: #111;
@@ -309,8 +310,8 @@ html { scroll-behavior: smooth; }
   overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.05);
   display: flex; flex-direction: column; min-width: 0;
 }
-.gmk-news-img { aspect-ratio: 16 / 10; background: #fce4ec; overflow: hidden; cursor: pointer; flex-shrink: 0; }
-.gmk-news-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.gmk-news-img { position: relative; aspect-ratio: 16 / 10; background: #fce4ec; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+.gmk-news-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
 .gmk-news-img-fallback {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   background: #fce4ec;
@@ -422,4 +423,21 @@ html { scroll-behavior: smooth; }
 @media (max-width: 600px) {
   .gmk-ticker-label { font-size: 12px; padding: 9px 8px; }
   .gmk-hero-sec-img { width: 88px; }
+}
+
+/* Mobile polish: tabs on one line, profile role fits */
+@media (max-width: 640px) {
+  .gmk-tab { white-space: nowrap; font-size: 13.5px; padding: 10px 4px; }
+  .gmk-profilebar-role { font-size: 14px; }
+  .gmk-topbar-inner { font-size: 13px; gap: 6px 14px; }
+}
+
+/* Mobile masthead fit at true phone width (390px): name + role on one line each */
+@media (max-width: 640px) {
+  .gmk-profilebar { padding: 14px; gap: 12px; }
+  .gmk-profilebar-avatar { width: 64px; height: 64px; }
+  .gmk-profilebar-info { min-width: 0; }
+  .gmk-profilebar-name { font-size: 21px; white-space: nowrap; }
+  .gmk-profilebar-role { font-size: 13px; white-space: nowrap; }
+  .gmk-profilebar-actions { width: 100%; }
 }
