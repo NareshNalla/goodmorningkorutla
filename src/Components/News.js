@@ -1,9 +1,14 @@
 // News feed: breaking ticker, hero top stories, proper 2-col news grid,
 // tabs (All Updates / Events / Official Posts) and pagination.
 // Newest first; same-day ties broken by publish time (see useArticles).
+//
+// Pagination is server-side for All Updates: the feed hook fetches 9 docs
+// for page 1 (hero 3 + grid 6) and 6 per later page, and only fetches a
+// page when the reader turns to it. Events / Official Posts are small sets
+// fetched lazily by stored `category` when their tab opens.
 import { React, useState, useEffect, useCallback } from "react";
 import FeedCard from "./FeedCard";
-import { isEvent, categoryOf } from "../utils/useArticles";
+import { categoryOf, useCategoryArticles } from "../utils/useArticles";
 import { usePostView, recordPostClick, formatCount } from "../utils/analytics";
 import { firstImageSrc } from "../utils/imageUrl";
 
@@ -98,43 +103,54 @@ function Hero({ articles }) {
     );
 }
 
-function News({ articles, loading, loadError }) {
+function News({ feed }) {
     let [tab, setTab] = useState("all");
-    let [page, setPage] = useState(1);
+    let [catPage, setCatPage] = useState(1);
 
-    // Header/footer deep links: #events opens the Events tab, #updates opens All Updates
+    // Events / Official Posts load only when their tab opens.
+    const cat = useCategoryArticles(tab === "events" ? "Event" : tab === "official" ? "Official Post" : null);
+
+    const switchTab = useCallback((t) => {
+        setTab(t);
+        setCatPage(1);
+        if (t === "all") feed.goToPage(1);
+    }, [feed]);
+
+    // Header/footer deep links: #events opens the Events tab, #updates opens All Updates.
+    // Tab switches from a link only set the tab — the All tab already starts
+    // on page 1, so no page fetch is needed here (the buttons call switchTab).
     useEffect(() => {
-        const onHash = () => {
-            if (window.location.hash === "#events") setTab("events");
-            else if (window.location.hash === "#official") setTab("official");
-            else if (window.location.hash === "#updates") setTab("all");
+        const applyHash = () => {
+            if (window.location.hash === "#events") { setTab("events"); setCatPage(1); }
+            else if (window.location.hash === "#official") { setTab("official"); setCatPage(1); }
+            else if (window.location.hash === "#updates") { setTab("all"); setCatPage(1); }
         };
-        onHash();
-        window.addEventListener("hashchange", onHash);
-        return () => window.removeEventListener("hashchange", onHash);
+        applyHash();
+        window.addEventListener("hashchange", applyHash);
+        return () => window.removeEventListener("hashchange", applyHash);
     }, []);
 
-    // Back to the first (newest) page whenever the tab changes
-    useEffect(() => {
-        setPage(1);
-    }, [tab]);
+    const isAll = tab === "all";
+    const shown = isAll ? feed.articles : cat.articles;
+    const loading = isAll ? feed.loading : cat.loading;
+    const loadError = isAll ? feed.loadError : cat.loadError;
 
     const goToPage = (p) => {
-        setPage(p);
+        if (isAll) feed.goToPage(p);
+        else setCatPage(p);
         const el = document.getElementById("updates");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    // "Official" = posts published from the MLA's official accounts (X embeds etc.)
-    const events = articles.filter(isEvent);
-    const official = articles.filter((a) => a.tweetUrl);
-    const shown = tab === "events" ? events : tab === "official" ? official : articles;
     // All Updates leads with the hero (top 3) — those 3 never reappear in the grid,
     // on any page, so pagination never repeats a story.
     const useHeroLayout = tab === "all" && shown.length > HERO_COUNT;
-    const showHero = useHeroLayout && page === 1;
+    const showHero = useHeroLayout && feed.page === 1;
     const gridAll = useHeroLayout ? shown.slice(HERO_COUNT) : shown;
-    const pageCount = Math.max(1, Math.ceil(gridAll.length / PAGE_SIZE));
+    const pageCount = isAll
+        ? feed.pageCount
+        : Math.max(1, Math.ceil(gridAll.length / PAGE_SIZE));
+    const page = isAll ? feed.page : catPage;
     const safePage = Math.min(page, pageCount);
     const pageItems = gridAll.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
     const emptyText = tab === "events"
@@ -145,24 +161,27 @@ function News({ articles, loading, loadError }) {
 
     const from = gridAll.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
     const to = Math.min(gridAll.length, safePage * PAGE_SIZE);
+    const totalLabel = isAll
+        ? (feed.totalCount > 0 ? feed.totalCount : feed.articles.length)
+        : shown.length;
 
     return (
         <section className="gmk-feed" id="updates">
-            <Ticker articles={articles} />
+            <Ticker articles={feed.articles} />
             {showHero && <Hero articles={shown.slice(0, HERO_COUNT)} />}
             <div className="gmk-feed-tabs" id="events" role="tablist">
-                <button type="button" role="tab" aria-selected={tab === "all"} className={"gmk-tab" + (tab === "all" ? " active" : "")} onClick={() => setTab("all")}>
+                <button type="button" role="tab" aria-selected={tab === "all"} className={"gmk-tab" + (tab === "all" ? " active" : "")} onClick={() => switchTab("all")}>
                     📰 All Updates
                 </button>
-                <button type="button" role="tab" aria-selected={tab === "events"} className={"gmk-tab" + (tab === "events" ? " active" : "")} onClick={() => setTab("events")}>
+                <button type="button" role="tab" aria-selected={tab === "events"} className={"gmk-tab" + (tab === "events" ? " active" : "")} onClick={() => switchTab("events")}>
                     📍 Events
                 </button>
-                <button type="button" role="tab" aria-selected={tab === "official"} className={"gmk-tab" + (tab === "official" ? " active" : "")} onClick={() => setTab("official")}>
+                <button type="button" role="tab" aria-selected={tab === "official"} className={"gmk-tab" + (tab === "official" ? " active" : "")} onClick={() => switchTab("official")}>
                     𝕏 Official Posts
                 </button>
             </div>
             <p className="gmk-feed-count">
-                {loading ? "Loading stories…" : `${shown.length} ${shown.length === 1 ? "story" : "stories"}` +
+                {loading ? "Loading stories…" : `${totalLabel} ${totalLabel === 1 ? "story" : "stories"}` +
                     (gridAll.length > 0 ? ` · Showing ${from}–${to}` : "")}
             </p>
             <div className="gmk-news-grid">

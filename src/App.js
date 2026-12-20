@@ -49,7 +49,7 @@ function TopBar({ storyCount }) {
 }
 
 function HomePage() {
-    const { articles, loading, loadError } = useArticles();
+    const feed = useArticles();
 
     // One visit per session, one page view per load (Firestore, stats/site).
     useEffect(() => { recordVisit(); }, []);
@@ -57,14 +57,14 @@ function HomePage() {
     return (
         <>
             <ProfileBar />
-            <TopBar storyCount={articles.length} />
+            <TopBar storyCount={feed.totalCount > 0 ? feed.totalCount : feed.articles.length} />
             <div className="gmk-layout">
                 <main className="gmk-main">
-                    <News articles={articles} loading={loading} loadError={loadError} />
+                    <News feed={feed} />
                 </main>
                 <aside className="gmk-sidebar">
                     <SiteStats />
-                    <MostRead articles={articles} />
+                    <MostRead articles={feed.articles} />
                     <FollowUs />
                     <FanCommunity />
                     <Constituency />
