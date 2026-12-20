@@ -5,7 +5,7 @@ function Header() {
         <header className="gmk-header">
             <div className="gmk-header-inner">
                 <a href="/" className="gmk-logo">
-                    <span className="gmk-logo-mark">K</span>
+                    <img className="gmk-logo-mark" src="/logo192.png" alt="Good Morning Korutla logo" width="36" height="36" />
                     <span className="gmk-logo-text">Good Morning <strong>Korutla</strong></span>
                 </a>
                 <nav className="gmk-nav">

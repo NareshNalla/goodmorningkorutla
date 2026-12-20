@@ -48,7 +48,7 @@ function HeroSecondary({ article }) {
                 {img && imgOk ? (
                     <img src={img} alt={article.title} loading="lazy" onError={() => setImgOk(false)} />
                 ) : (
-                    <div className="gmk-news-img-fallback" aria-hidden="true">K</div>
+                    <div className="gmk-news-img-fallback" aria-hidden="true"><img src="/logo192.png" alt="" /></div>
                 )}
             </div>
             <div className="gmk-hero-sec-body">
@@ -79,7 +79,7 @@ function Hero({ articles }) {
                     {img && imgOk ? (
                         <img src={img} alt={top.title} onError={() => setImgOk(false)} />
                     ) : (
-                        <div className="gmk-news-img-fallback" aria-hidden="true">K</div>
+                        <div className="gmk-news-img-fallback" aria-hidden="true"><img src="/logo192.png" alt="" /></div>
                     )}
                     <span className="gmk-cat gmk-cat-hero">{categoryOf(top)}</span>
                 </div>

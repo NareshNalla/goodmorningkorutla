@@ -56,7 +56,7 @@ function FeedCard({ article }) {
                 {img && imgOk ? (
                     <img src={img} alt={title} loading="lazy" onError={() => setImgOk(false)} />
                 ) : (
-                    <div className="gmk-news-img-fallback" aria-hidden="true">K</div>
+                    <div className="gmk-news-img-fallback" aria-hidden="true"><img src="/logo192.png" alt="" /></div>
                 )}
             </div>
             <div className="gmk-news-body">
